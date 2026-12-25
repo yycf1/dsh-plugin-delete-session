@@ -98,7 +98,7 @@ An hourly sweep (also run at startup) purges expired entries and stale archive m
 
 ## Safety and limitations
 
-- **Internal DSH APIs**: `ctx.sessions.retireScope`, `sessions.detachEntered`, `agents.detachEntered`, and the `Toast` primitive. A DSH upgrade may require an update. Tested with DSH `0.2.1-rc.2`.
+- **Internal DSH APIs**: `ctx.sessions.retireScope`, `sessions.detachEntered`, `agents.detachEntered`, and the `Toast` primitive. A DSH upgrade may require an update. Tested with DSH `0.3.0-rc.4` and `0.3.0-rc.5`.
 - **The idle Agent's underlying scope** remains until the process exits because DSH exposes no public Agent-close API. Its registrations are removed, so it is unreachable from the sidebar/session API and writes no more logs. Restart releases it.
 - **Single-process assumption**: recycle-bin mutations are serialized inside one DSH process. Do not run multiple DSH instances sharing the same `$DSH_HOME`.
 - **Windows first**: developed and tested primarily on Windows; other platforms have not had full GUI verification.
@@ -119,7 +119,7 @@ node test/trash.test.mjs
 
 ## Compatibility
 
-- DSH: `>=0.2.1-rc.2 <0.3.0`
+- DSH: `>=0.3.0-rc.4 <0.4.0` (verified on `0.3.0-rc.4` and `0.3.0-rc.5`)
 - Platform: Windows verified; macOS/Linux not fully verified
 - Runtime: DSH Desktop or a DSH profile with the Web UI
 

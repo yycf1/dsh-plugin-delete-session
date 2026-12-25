@@ -118,7 +118,7 @@ const ctx = {
   },
   connection: {
     requestRejection() {
-      return undefined
+      throw new Error('connection.requestRejection was removed in DSH 0.2.2-rc.2 and must not be called')
     },
   },
 }
@@ -154,6 +154,7 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 100))
   assert.equal(routes.length, 1, 'apply registers the HTTP route')
   assert.equal(routes[0].path, '/session-trash-api')
+  assert.equal(routes[0].auth, 'required', 'the route keeps WebServer authentication required')
 
   const info = await invoke('info')
   assert.equal(info.ok, true)

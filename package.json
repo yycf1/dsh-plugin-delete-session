@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-delete-session",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Delete DeepSeek Harness sessions with confirmation, undo, and a 7-day recycle bin.",
   "license": "MIT",
   "author": "yycf1",
@@ -42,7 +42,7 @@
     "CHANGELOG.md"
   ],
   "engines": {
-    "dsh": ">=0.2.1-rc.2 <0.3.0"
+    "dsh": ">=0.3.0-rc.4 <0.4.0"
   },
   "publishConfig": {
     "access": "public"

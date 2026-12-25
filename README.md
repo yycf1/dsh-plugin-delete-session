@@ -106,6 +106,7 @@ https://yycf1.github.io/dsh-plugin-delete-session/index.json
 - **运行中的回合不会被删除顺手取消**：请先停止任务，这是数据安全选择。
 - 删除后恢复的会话会出现在 workspace 最前面，不保留原手动排序位置。
 - 本插件没有注册 Agent 工具，模型不能自行删除对话；删除只通过 GUI 暴露。
+- **0.3.x 兼容性修复**：本仓库的 `1.0.9` 是本地兼容版本，修复了 DSH 0.3 移除 `connection.requestRejection` 后删除请求返回 HTTP 400 的问题；文件移动、回收站与恢复逻辑保持不变。已在 `0.3.0-rc.4` 与 `0.3.0-rc.5` 验证。
 
 ## 开发与测试
 
@@ -122,7 +123,7 @@ node test/trash.test.mjs
 
 ## 兼容性
 
-- DSH：`>=0.2.1-rc.2 <0.3.0`
+- DSH：`>=0.3.0-rc.4 <0.4.0`（已在 `0.3.0-rc.4`、`0.3.0-rc.5` 验证）
 - 平台：Windows 已验证；macOS/Linux 未完整验证
 - 运行时：DSH Desktop 或带 Web UI 的 DSH profile
 

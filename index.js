@@ -13,8 +13,10 @@
  *    afterwards, or restore it when the user asks.
  *
  * The browser reaches this half through the exact HTTP route
- * `/session-trash-api`, guarded by Connection's Host/Origin fence and browser
- * credential check - the same admission every `/api` request passes.
+ * `/session-trash-api`. Since DSH 0.2.2-rc.2, WebServer routes are
+ * authenticated by default, so the explicit `auth: 'required'` registration
+ * below performs the browser credential check that `requestRejection` used
+ * to do before it was removed from the Connection service.
  */
 
 import { Buffer } from 'node:buffer'
@@ -392,12 +394,6 @@ export function apply(ctx, config = {}) {
         res.end()
         return
       }
-      const rejection = webCtx.connection.requestRejection(req)
-      if (rejection !== undefined) {
-        res.writeHead(rejection)
-        res.end(rejection === 401 ? 'unauthorized' : 'forbidden')
-        return
-      }
       const request = await readJsonRequest(req)
       if (!isRecord(request) || typeof request.method !== 'string' || request.method === '') {
         write(400, { ok: false, error: { code: 'bad-request', message: 'invalid session-trash request', details: {} } })
@@ -427,10 +423,16 @@ export function apply(ctx, config = {}) {
   // The route lives on the Web carrier, but the plugin itself does not require
   // one: `ctx.inject` waits until a Web composition provides it, and registers
   // inside that scoped context so the route is owned by this plugin's fiber.
-  ctx.inject(['webServer', 'connection'], (webCtx) => {
+  //
+  // DSH >= 0.2.2-rc.2 authenticates WebServer routes by default and removed
+  // `connection.requestRejection`. Keep the route protected explicitly: the
+  // default is already `required`, but stating it here documents the security
+  // contract and survives a future change to that default.
+  ctx.inject(['webServer'], (webCtx) => {
     webCtx.effect(() => webCtx.webServer.register({
       kind: 'exact',
       path: CHANNEL,
+      auth: 'required',
       handler: (req, res) => handleRequest(webCtx, req, res),
     }), 'session-trash: http route')
   })
@@ -649,4 +651,3 @@ function delay(ms) {
     setTimeout(resolve, ms)
   })
 }
-
