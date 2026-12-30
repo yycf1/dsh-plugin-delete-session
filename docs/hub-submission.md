@@ -19,7 +19,7 @@ dsh plugin --profile web add github:yycf1/dsh-plugin-delete-session
 ```
 
 ### 兼容与运行要求
-DSH `>=0.2.1-rc.2 <0.3.0`；Windows 已验证，macOS/Linux 未完整验证；需要 DSH Desktop 或带 Web UI 的 DSH profile。
+DSH `>=0.2.1-rc.2`（1.0.9 已在 0.4.0-rc.2 上验证；Windows 已验证，macOS/Linux 未完整验证）；需要 DSH Desktop 或带 Web UI 的 DSH profile。
 
 ### 许可证
 MIT

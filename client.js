@@ -615,7 +615,7 @@ window.__ModuleLoader__.load({
           }
           if (!response.ok) {
             const error = new Error(`HTTP ${response.status}`)
-            error.code = response.status === 401 || response.status === 403 ? 'connection' : 'request'
+            error.code = response.status === 401 || response.status === 403 || response.status === 503 ? 'connection' : 'request'
             throw error
           }
           let result

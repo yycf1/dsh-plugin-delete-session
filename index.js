@@ -14,7 +14,12 @@
  *
  * The browser reaches this half through the exact HTTP route
  * `/session-trash-api`, guarded by Connection's Host/Origin fence and browser
- * credential check - the same admission every `/api` request passes.
+ * credential check - the same admission every `/api` request passes. The
+ * fence call itself is version-tolerant: DSH 0.4.x replaced
+ * `connection.requestRejection(req)` with `connection.admit(request)` and now
+ * admits every named route through the webserver's `webserver/authorize`
+ * bail before a handler runs, so both shapes (and a missing fence, which
+ * leaves admission to the webserver layer) are accepted here.
  */
 
 import { Buffer } from 'node:buffer'
@@ -377,6 +382,52 @@ export function apply(ctx, config = {}) {
     }
   }
 
+  let fenceWarned = false
+
+  /**
+   * Version-tolerant trust fence for the RPC channel.
+   *
+   * DSH 0.4.x removed `connection.requestRejection(req)`; the fence became
+   * `connection.admit(request)`, returning `{ peer }` or
+   * `{ rejection: 401 | 403 | 503 }`, and the webserver now admits every
+   * named route itself before handlers run. Older versions only exposed
+   * `requestRejection` (undefined = allow, number = reject with that
+   * status). Support both shapes; when neither exists, fall back to the
+   * webserver's admission layer and warn once. A fence that throws is
+   * treated as a rejection (fail-closed).
+   *
+   * @param {unknown} connection the host connection service.
+   * @param {import('node:http').IncomingMessage} req the request.
+   * @returns {number | undefined} rejection status, or undefined to allow.
+   */
+  const trustRejection = (connection, req) => {
+    try {
+      if (typeof connection?.requestRejection === 'function') {
+        const code = connection.requestRejection(req)
+        return typeof code === 'number' ? code : undefined
+      }
+      if (typeof connection?.admit === 'function') {
+        const admission = connection.admit({
+          headers: req.headers,
+          method: req.method,
+          url: req.url,
+          socket: req.socket,
+        })
+        return admission !== null && typeof admission === 'object' && 'rejection' in admission
+          ? admission.rejection
+          : undefined
+      }
+      if (!fenceWarned) {
+        fenceWarned = true
+        logger.warn('session-trash: connection trust fence unavailable (neither requestRejection nor admit); relying on the webserver admission layer')
+      }
+      return undefined
+    } catch (error) {
+      logger.warn(`session-trash: trust fence threw, rejecting request: ${messageOf(error)}`)
+      return 403
+    }
+  }
+
   const handleRequest = async (webCtx, req, res) => {
     const write = (status, value) => {
       if (res.headersSent === true) return
@@ -392,10 +443,10 @@ export function apply(ctx, config = {}) {
         res.end()
         return
       }
-      const rejection = webCtx.connection.requestRejection(req)
+      const rejection = trustRejection(webCtx.connection, req)
       if (rejection !== undefined) {
-        res.writeHead(rejection)
-        res.end(rejection === 401 ? 'unauthorized' : 'forbidden')
+        res.writeHead(rejection, { 'cache-control': 'no-store' })
+        res.end(rejection === 401 ? 'unauthorized' : rejection === 503 ? 'authentication unavailable' : 'forbidden')
         return
       }
       const request = await readJsonRequest(req)
@@ -427,7 +478,10 @@ export function apply(ctx, config = {}) {
   // The route lives on the Web carrier, but the plugin itself does not require
   // one: `ctx.inject` waits until a Web composition provides it, and registers
   // inside that scoped context so the route is owned by this plugin's fiber.
-  ctx.inject(['webServer', 'connection'], (webCtx) => {
+  // `connection:authentication` must be declared for this scope: on DSH 0.4.x
+  // `connection.admit()` resolves the credential-registry service through
+  // Cordis accessors, which reject reads from scopes that do not declare it.
+  ctx.inject(['webServer', 'connection', 'connection:authentication'], (webCtx) => {
     webCtx.effect(() => webCtx.webServer.register({
       kind: 'exact',
       path: CHANNEL,
@@ -649,4 +703,3 @@ function delay(ms) {
     setTimeout(resolve, ms)
   })
 }
-

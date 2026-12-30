@@ -99,7 +99,7 @@ https://yycf1.github.io/dsh-plugin-delete-session/index.json
 
 ## 安全与已知限制
 
-- **依赖 DSH 内部接口**：`ctx.sessions.retireScope`、`sessions.detachEntered`、`agents.detachEntered`、`@deepseek-ai/dsh-client-ui-primitives` 的 `Toast`。DSH 升级后可能需要适配；本版本在 `0.2.1-rc.2` 上测试。
+- **依赖 DSH 内部接口**：`ctx.sessions.retireScope`、`sessions.detachEntered`、`agents.detachEntered`、`@deepseek-ai/dsh-client-ui-primitives` 的 `Toast`。DSH 升级后可能需要适配；本版本在 `0.2.1-rc.2` 与 `0.4.0-rc.2` 上测试（0.4.x 的 `connection.requestRejection` 已移除，插件按宿主版本自动选择 `admit()` 准入或 webserver 层准入）。
 - **空闲 Agent 的底层 scope** 仍会保留到本次进程结束（DSH 没有公开的 Agent close 接口）；它已被摘除注册，不能从侧栏或 session API 访问，也不会再写日志。重启后彻底释放。
 - **单进程假设**：回收站操作在单个 DSH 进程内串行；不要同时运行多个共享同一 `$DSH_HOME` 的 DSH 实例。
 - **Windows 优先**：开发和测试主要在 Windows 上完成；其他平台未做完整 GUI 验证。
@@ -122,7 +122,7 @@ node test/trash.test.mjs
 
 ## 兼容性
 
-- DSH：`>=0.2.1-rc.2 <0.3.0`
+- DSH：`>=0.2.1-rc.2`（0.4.x 已在 1.0.9 验证；1.0.8 的范围上限把 0.3+/0.4 全部排除）
 - 平台：Windows 已验证；macOS/Linux 未完整验证
 - 运行时：DSH Desktop 或带 Web UI 的 DSH profile
 
