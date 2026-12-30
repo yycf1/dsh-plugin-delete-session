@@ -52,9 +52,11 @@
       "versions": [
         {
           "version": "1.0.9",
-          "publishTimestamp": 0,
+          "publishTimestamp": 1798727127,
           "source": {
-            "type": "npm"
+            "type": "git",
+            "url": "https://github.com/yycf1/dsh-plugin-delete-session",
+            "commit": "736492af6dea7b2ab26cf2ea58ae23635880117b"
           },
           "engines": {
             "dsh": ">=0.2.1-rc.2"
